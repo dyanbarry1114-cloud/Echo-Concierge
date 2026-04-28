@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curated Out: The Echo-Concierge Effect</title>
+<style>
+  :root {
+    --primary: #1a1a2e;
+    --secondary: #16213e;
+    --highlight: #e94560;
+    --gold: #f5a623;
+    --teal: #00b4d8;
+    --green: #06d6a0;
+    --light: #f8f9fa;
+    --muted: #8892a4;
+    --card: #1e2a45;
+    --border: #2d3f5e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Georgia, serif; background: var(--primary); color: var(--light); min-height: 100vh; overflow-x: hidden; }
+
+  .hero { background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 50%, #16213e 100%); padding: 60px 40px 40px; text-align: center; border-bottom: 2px solid var(--highlight); position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse at center, rgba(233,69,96,0.05) 0%, transparent 70%); animation: pulse 6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:.5} 50%{transform:scale(1.1);opacity:1} }
+  .hero-tag { font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: 3px; color: var(--highlight); text-transform: uppercase; margin-bottom: 16px; }
+  .hero h1 { font-size: clamp(22px,4vw,40px); font-weight: 700; line-height: 1.2; margin-bottom: 12px; position: relative; }
+  .hero h1 span { color: var(--highlight); }
+  .hero-sub { font-size: 16px; color: var(--muted); font-style: italic; margin-bottom: 24px; }
+  .hero-meta { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; font-size: 13px; color: var(--teal); font-family: 'Courier New', monospace; }
+
+  .nav { background: var(--secondary); border-bottom: 1px solid var(--border); padding: 0 20px; display: flex; gap: 2px; overflow-x: auto; position: sticky; top: 0; z-index: 100; }
+  .nav-btn { padding: 14px 16px; background: none; border: none; border-bottom: 3px solid transparent; color: var(--muted); cursor: pointer; font-size: 13px; font-family: Georgia, serif; white-space: nowrap; transition: all 0.2s; }
+  .nav-btn:hover { color: var(--light); }
+  .nav-btn.active { color: var(--highlight); border-bottom-color: var(--highlight); }
+
+  .main { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin-bottom: 20px; transition: border-color 0.2s; }
+  .card:hover { border-color: var(--teal); }
+  .card-title { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); font-family: 'Courier New', monospace; margin-bottom: 10px; }
+  .card h2 { font-size: 20px; margin-bottom: 10px; line-height: 1.3; }
+  .card p { color: #c8d0dc; line-height: 1.8; font-size: 15px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+
+  .section-header { margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .section-header .tag { font-size: 11px; letter-spacing: 3px; color: var(--highlight); text-transform: uppercase; font-family: 'Courier New', monospace; margin-bottom: 10px; }
+  .section-header h2 { font-size: clamp(20px,3vw,30px); line-height: 1.2; margin-bottom: 10px; }
+  .section-header p { color: var(--muted); font-size: 15px; line-height: 1.7; max-width: 700px; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin: 24px 0; }
+  .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; text-align: center; }
+  .stat-number { font-size: 34px; font-weight: 700; font-family: 'Courier New', monospace; line-height: 1; margin-bottom: 8px; }
+  .stat-label { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  .pull-quote { border-left: 4px solid var(--gold); padding: 20px 24px; margin: 24px 0; background: rgba(245,166,35,0.05); border-radius: 0 8px 8px 0; }
+  .pull-quote p { font-size: 17px; font-style: italic; color: var(--light); line-height: 1.7; }
+  .pull-quote cite { display: block; margin-top: 10px; font-size: 12px; color: var(--gold); font-family: 'Courier New', monospace; font-style: normal; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tag { font-size: 11px; padding: 4px 12px; border-radius: 20px; font-family: 'Courier New', monospace; letter-spacing: 1px; }
+  .tag.red { background: rgba(233,69,96,0.15); color: var(--highlight); border: 1px solid rgba(233,69,96,0.3); }
+  .tag.teal { background: rgba(0,180,216,0.15); color: var(--teal); border: 1px solid rgba(0,180,216,0.3); }
+  .tag.gold { background: rgba(245,166,35,0.15); color: var(--gold); border: 1px solid rgba(245,166,35,0.3); }
+  .tag.green { background: rgba(6,214,160,0.15); color: var(--green); border: 1px solid rgba(6,214,160,0.3); }
+
+  /* RELATIONSHIP MAP */
+  .rel-map { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; margin: 24px 0; }
+  .rel-map-title { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); font-family: 'Courier New', monospace; margin-bottom: 6px; text-align: center; }
+  .rel-map-hint { font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 24px; font-family: 'Courier New', monospace; }
+  .rel-center { text-align: center; margin-bottom: 28px; }
+  .center-node { display: inline-block; background: var(--highlight); color: white; padding: 14px 28px; border-radius: 10px; font-weight: 700; font-size: 17px; }
+  .rel-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .rel-node { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px; padding: 16px 12px; text-align: center; cursor: pointer; transition: all 0.2s; font-family: Georgia, serif; color: var(--light); width: 100%; }
+  .rel-node:hover { border-color: var(--teal); background: rgba(0,180,216,0.1); transform: translateY(-3px); }
+  .rel-node .r-arrow { color: var(--muted); font-size: 18px; margin-bottom: 6px; display: block; }
+  .rel-node .r-label { color: var(--teal); font-family: 'Courier New', monospace; font-size: 10px; letter-spacing: 1px; margin-bottom: 4px; display: block; }
+  .rel-node .r-text { font-size: 13px; line-height: 1.4; display: block; }
+
+  /* PIPELINE */
+  .pipeline-wrap { overflow-x: auto; padding-bottom: 8px; margin: 20px 0; }
+  .pipeline { display: flex; align-items: stretch; min-width: 700px; }
+  .pipeline-step { flex: 1; background: var(--card); border: 1px solid var(--border); padding: 18px 14px; cursor: pointer; transition: all 0.2s; }
+  .pipeline-step:first-child { border-radius: 12px 0 0 12px; }
+  .pipeline-step:last-child { border-radius: 0 12px 12px 0; }
+  .pipeline-step:hover { background: #253352; }
+  .pipeline-step.danger { border-color: var(--highlight); }
+  .pipeline-step.danger:hover { background: rgba(233,69,96,0.08); }
+  .p-arr { display: flex; align-items: center; padding: 0 4px; color: var(--muted); font-size: 20px; flex-shrink: 0; }
+  .step-num { font-size: 10px; letter-spacing: 2px; color: var(--teal); font-family: 'Courier New', monospace; margin-bottom: 6px; }
+  .step-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .step-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .step-detail { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: #c8d0dc; line-height: 1.7; }
+  .pipeline-step.open .step-detail { display: block; }
+
+  /* FRAMEWORK CARDS */
+  .fw-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden; }
+  .fw-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--highlight); transform: scaleY(0); transition: transform 0.25s; }
+  .fw-card:hover::before, .fw-card.open::before { transform: scaleY(1); }
+  .fw-card:hover, .fw-card.open { border-color: var(--highlight); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(233,69,96,0.12); }
+  .fw-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--highlight); font-family: 'Courier New', monospace; margin-bottom: 6px; }
+  .fw-card h3 { font-size: 17px; margin-bottom: 6px; }
+  .fw-teaser { color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .fw-detail { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); color: #c8d0dc; font-size: 13px; line-height: 1.8; }
+  .fw-card.open .fw-detail { display: block; }
+  .expand-hint { font-size: 10px; color: var(--muted); margin-top: 10px; font-family: 'Courier New', monospace; }
+
+  /* FORMULA */
+  .formula-box { background: linear-gradient(135deg, #0f3460, #1a1a2e); border: 2px solid var(--gold); border-radius: 16px; padding: 36px; text-align: center; margin: 24px 0; }
+  .formula-label { font-size: 11px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; font-family: 'Courier New', monospace; margin-bottom: 18px; }
+  .formula { font-size: clamp(13px,2.2vw,22px); font-family: 'Courier New', monospace; color: var(--gold); margin: 14px 0; line-height: 1.6; }
+  .formula-components { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 24px; text-align: left; }
+  .f-comp { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 14px; cursor: pointer; transition: background 0.2s; }
+  .f-comp:hover { background: rgba(245,166,35,0.1); }
+  .f-comp-name { font-size: 11px; color: var(--gold); font-family: 'Courier New', monospace; margin-bottom: 5px; }
+  .f-comp-def { font-size: 13px; color: #c8d0dc; line-height: 1.6; }
+  .f-comp-detail { display: none; margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.6; border-top: 1px solid var(--border); padding-top: 10px; }
+  .f-comp.open .f-comp-detail { display: block; }
+
+  /* PERSONA */
+  .persona-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+  .persona-card { background: var(--card); border-radius: 12px; padding: 22px; border: 2px solid var(--border); }
+  .persona-card.a { border-color: var(--teal); }
+  .persona-card.b { border-color: var(--highlight); }
+  .persona-name { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-family: 'Courier New', monospace; margin-bottom: 14px; }
+  .persona-card.a .persona-name { color: var(--teal); }
+  .persona-card.b .persona-name { color: var(--highlight); }
+  .persona-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .persona-row:last-of-type { border-bottom: none; }
+  .persona-key { color: var(--muted); }
+  .persona-val { font-weight: 600; }
+  .daroe-score { font-size: 26px; font-weight: 700; font-family: 'Courier New', monospace; margin-top: 14px; text-align: center; }
+  .persona-card.a .daroe-score { color: var(--green); }
+  .persona-card.b .daroe-score { color: var(--highlight); }
+
+  /* RISKS */
+  .risk-card { background: var(--card); border-left: 4px solid var(--highlight); border-radius: 0 12px 12px 0; padding: 22px; margin-bottom: 14px; cursor: pointer; transition: all 0.2s; }
+  .risk-card:hover { background: #253352; }
+  .risk-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+  .risk-badge { background: rgba(233,69,96,0.15); color: var(--highlight); font-size: 10px; padding: 4px 10px; border-radius: 20px; font-family: 'Courier New', monospace; white-space: nowrap; }
+  .risk-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .risk-teaser { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .risk-detail { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .risk-card.open .risk-detail { display: block; }
+  .mitigation { background: rgba(6,214,160,0.08); border: 1px solid rgba(6,214,160,0.3); border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 13px; color: var(--green); line-height: 1.6; }
+  .mitigation::before { content: '→ MITIGATION: '; font-family: 'Courier New', monospace; font-size: 10px; letter-spacing: 1px; }
+
+  /* TENSION */
+  .tension-map { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; margin: 20px 0; }
+  .tension-side { background: var(--card); border-radius: 12px; padding: 18px; }
+  .tension-side.left { border-left: 4px solid var(--teal); }
+  .tension-side.right { border-left: 4px solid var(--highlight); }
+  .tension-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-family: 'Courier New', monospace; margin-bottom: 8px; }
+  .tension-side.left .tension-label { color: var(--teal); }
+  .tension-side.right .tension-label { color: var(--highlight); }
+  .tension-vs { font-size: 22px; font-weight: 700; color: var(--gold); text-align: center; font-family: 'Courier New', monospace; }
+  .tension-item { font-size: 13px; color: #c8d0dc; padding: 6px 0; border-bottom: 1px solid var(--border); line-height: 1.5; }
+  .tension-item:last-child { border-bottom: none; }
+
+  /* ADVENTURES */
+  .adv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+  .adv-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; cursor: pointer; transition: all 0.2s; }
+  .adv-card:hover { border-color: var(--green); transform: translateY(-2px); }
+  .adv-card.open { border-color: var(--green); }
+  .adv-letter { font-size: 30px; font-weight: 700; color: var(--green); font-family: 'Courier New', monospace; line-height: 1; margin-bottom: 6px; }
+  .adv-title { font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+  .adv-teaser { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .adv-detail { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: #c8d0dc; line-height: 1.7; }
+  .adv-card.open .adv-detail { display: block; }
+
+  /* WORKFLOW */
+  .workflow { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px 24px; margin: 24px 0; }
+  .wf-title { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); font-family: 'Courier New', monospace; margin-bottom: 24px; text-align: center; }
+  .wf-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .wf-box { border-radius: 8px; padding: 12px 16px; font-size: 13px; text-align: center; min-width: 130px; line-height: 1.4; }
+  .wf-box.inp { background: rgba(0,180,216,0.12); border: 1px solid var(--teal); color: var(--teal); }
+  .wf-box.eng { background: rgba(245,166,35,0.12); border: 1px solid var(--gold); color: var(--gold); }
+  .wf-box.bad { background: rgba(233,69,96,0.12); border: 1px solid var(--highlight); color: var(--highlight); }
+  .wf-box.good { background: rgba(6,214,160,0.12); border: 1px solid var(--green); color: var(--green); }
+  .wf-box.out-bad { background: rgba(233,69,96,0.08); border: 2px dashed var(--highlight); color: var(--highlight); font-size: 12px; }
+  .wf-box.out-good { background: rgba(6,214,160,0.08); border: 2px dashed var(--green); color: var(--green); font-size: 12px; }
+  .wf-h { color: var(--muted); font-size: 20px; flex-shrink: 0; }
+  .wf-d { display: block; text-align: center; font-size: 22px; color: var(--muted); margin: 4px 0; }
+  .wf-split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+  .wf-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .wf-col-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-family: 'Courier New', monospace; margin-bottom: 4px; }
+  .wf-col.bad-col .wf-col-label { color: var(--highlight); }
+  .wf-col.good-col .wf-col-label { color: var(--green); }
+
+  /* CHARTS */
+  .chart-section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin: 20px 0; }
+  .chart-title { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); font-family: 'Courier New', monospace; margin-bottom: 6px; }
+  .chart-subtitle { font-size: 14px; font-weight: 600; margin-bottom: 20px; color: var(--light); }
+  .bar-group { margin-bottom: 16px; }
+  .bar-label { font-size: 13px; color: #c8d0dc; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .bar-track { background: var(--border); border-radius: 4px; height: 28px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 10px; font-size: 12px; font-family: 'Courier New', monospace; font-weight: 600; }
+  .bf-green { background: linear-gradient(90deg, var(--green), #04a87e); color: #003d2e; }
+  .bf-teal { background: linear-gradient(90deg, var(--teal), #0090b0); color: #002a35; }
+  .bf-gold { background: linear-gradient(90deg, var(--gold), #d4891a); color: #3d2800; }
+  .bf-red { background: linear-gradient(90deg, var(--highlight), #c0304a); color: white; }
+  .bf-muted { background: linear-gradient(90deg, #5a6a80, #3d4f65); color: white; }
+  .chart-note { font-size: 12px; color: var(--muted); margin-top: 14px; font-style: italic; line-height: 1.5; }
+  .chart-gap { font-size: 12px; color: var(--highlight); font-family: 'Courier New', monospace; margin-top: 10px; padding: 6px 12px; background: rgba(233,69,96,0.08); border-radius: 4px; display: inline-block; }
+  .chart-divider { border: none; border-top: 1px dashed var(--border); margin: 20px 0; }
+
+  /* ARTIFACT BUTTONS */
+  .artifact-btn { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; cursor: pointer; transition: all 0.25s; text-align: left; width: 100%; font-family: Georgia, serif; color: var(--light); display: block; }
+  .artifact-btn:hover { border-color: var(--highlight); transform: translateY(-3px); box-shadow: 0 8px 32px rgba(233,69,96,0.15); }
+  .artifact-btn .card-title { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); font-family: 'Courier New', monospace; margin-bottom: 10px; }
+  .artifact-btn h2 { font-size: 20px; margin-bottom: 10px; line-height: 1.3; }
+  .artifact-btn p { color: #c8d0dc; line-height: 1.8; font-size: 14px; }
+  .artifact-hint { font-size: 12px; color: var(--highlight); font-family: 'Courier New', monospace; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  @media (max-width: 640px) {
+    .hero { padding: 36px 16px 28px; }
+    .nav { padding: 0 8px; }
+    .main { padding: 20px 14px; }
+    .tension-map { grid-template-columns: 1fr; }
+    .tension-vs { text-align: center; }
+    .persona-grid { grid-template-columns: 1fr; }
+    .wf-split { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">Interactive Research Dashboard · Dyan Barry · April 2026</div>
+  <h1>Curated Out: <span>The Echo-Concierge Effect</span></h1>
+  <div class="hero-sub">The Hidden Bias of AI Travel Recommendations</div>
+  <div class="hero-meta">
+    <span>📍 Case: Expedia Romie</span>
+    <span>🎓 Dr. Chang Ma · College of HRSM</span>
+    <span>📊 6 Original Frameworks</span>
+    <span>📚 30+ Sources</span>
+  </div>
+</div>
+
+<nav class="nav" id="mainNav">
+  <button class="nav-btn active" data-section="overview">Overview</button>
+  <button class="nav-btn" data-section="architecture">How It Works</button>
+  <button class="nav-btn" data-section="frameworks">Frameworks</button>
+  <button class="nav-btn" data-section="daroe">DAROE Formula</button>
+  <button class="nav-btn" data-section="risks">Risks &amp; Ethics</button>
+  <button class="nav-btn" data-section="adventures">A.D.V.E.N.T.U.R.E.S.</button>
+  <button class="nav-btn" data-section="evidence">Evidence</button>
+  <button class="nav-btn" data-section="reflection">Reflection</button>
+</nav>
+
+<div class="main">
+
+  <!-- ══ OVERVIEW ══ -->
+  <div id="overview" class="section active">
+    <div class="section-header">
+      <div class="tag">Section 1 · Case Overview</div>
+      <h2>The Problem with Personalization</h2>
+      <p>When AI travel assistants optimize for what you're most likely to click, they may quietly erase what you've never seen. Efficiency and discovery are in fundamental tension — and that tension has measurable consequences.</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-number" style="color:var(--highlight)">68%</div><div class="stat-label">of travelers still prefer booking with a trusted travel brand over AI platforms alone (Expedia Group, 2026)</div></div>
+      <div class="stat-box"><div class="stat-number" style="color:var(--gold)">12.34%</div><div class="stat-label">Algorithmic Homophily Index — only 1 in 8 recommendations matched stated preference</div></div>
+      <div class="stat-box"><div class="stat-number" style="color:var(--highlight)">37%</div><div class="stat-label">DAROE gap between best-served (26–35) and most-depreciated (46–55) age cohort</div></div>
+      <div class="stat-box"><div class="stat-number" style="color:var(--green)">9</div><div class="stat-label">Governance controls in the A.D.V.E.N.T.U.R.E.S. Protocol</div></div>
+    </div>
+    <div class="pull-quote">
+      <p>"A platform does not have to hide diverse experiences completely; it only needs to rank them low enough that they become functionally invisible."</p>
+      <cite>— Dyan Barry, Section 1</cite>
+    </div>
+    <div class="rel-map">
+      <div class="rel-map-title">Conceptual Relationship Map</div>
+      <div class="rel-map-hint">▼ Click any node to navigate to that section</div>
+      <div class="rel-center"><div class="center-node">Echo-Concierge Effect</div></div>
+      <div class="rel-row">
+        <button class="rel-node" data-section="architecture"><span class="r-arrow">↑</span><span class="r-label">Cause</span><span class="r-text">Proxy Variable Clustering in Latent Space</span></button>
+        <button class="rel-node" data-section="risks"><span class="r-arrow">↑</span><span class="r-label">Mechanism</span><span class="r-text">Surveillance Discovery Loop</span></button>
+        <button class="rel-node" data-section="daroe"><span class="r-arrow">↑</span><span class="r-label">Traveler Harm</span><span class="r-text">Experience Depreciation</span></button>
+        <button class="rel-node" data-section="frameworks"><span class="r-arrow">↑</span><span class="r-label">Destination Harm</span><span class="r-text">Social Asset Impairment</span></button>
+        <button class="rel-node" data-section="daroe"><span class="r-arrow">↑</span><span class="r-label">Measurement</span><span class="r-text">DAROE Formula</span></button>
+        <button class="rel-node" data-section="adventures"><span class="r-arrow">↑</span><span class="r-label">Governance</span><span class="r-text">A.D.V.E.N.T.U.R.E.S. Protocol</span></button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title">The Central Argument</div><h2>Personalization as Profiling</h2><p>Expedia's Romie uses proxy variables — device type, battery life, browser language, location — to predict and rank travel options. When these proxies correlate with socioeconomic status, the system doesn't just personalize: it sorts. Two travelers with identical budgets, dates, and destinations receive fundamentally different versions of the same city.</p><div class="tags"><span class="tag red">Exposure Bias</span><span class="tag teal">Proxy Variables</span><span class="tag gold">Filter Bubble</span></div></div>
+      <div class="card"><div class="card-title">The Accounting Metaphor</div><h2>Integrity of the Ledger</h2><p>As an aspiring accountant, Barry frames the problem in financial terms: if the beginning balance of a dataset is socially skewed, an accurate algorithm simply compounds the skew. The destination's cultural ledger is misreported. The traveler's experiential ledger is depreciated. <em>Accuracy alone is not ethics.</em></p><div class="tags"><span class="tag gold">Experience Depreciation</span><span class="tag red">Social Asset Impairment</span></div></div>
+    </div>
+  </div>
+
+  <!-- ══ ARCHITECTURE ══ -->
+  <div id="architecture" class="section">
+    <div class="section-header">
+      <div class="tag">Section 2 · Technical Architecture</div>
+      <h2>How the Echo-Concierge Effect Is Built</h2>
+      <p>The bias is not a bug — it emerges from the standard recommender pipeline. Click each stage to understand where the problem enters.</p>
+    </div>
+    <p style="font-size:11px;color:var(--muted);font-family:'Courier New',monospace;margin-bottom:12px">▼ Click each pipeline stage to expand detail</p>
+    <div class="pipeline-wrap">
+      <div class="pipeline">
+        <div class="pipeline-step" onclick="this.classList.toggle('open')"><div class="step-num">STAGE 01</div><div class="step-title">Intimate Inputs</div><div class="step-desc">Data collection from the traveler</div><div class="step-detail">Romie collects: destination searches, saved hotels, prior bookings, device type, browser language, location, battery life, mouse clicks (Comer, 2026), and SMS-style group chat content (World Tourism Organization, 2025; Finterra, 2026). This intimate data forms the raw material of the recommendation engine — and the first point of risk.</div></div>
+        <div class="p-arr">→</div>
+        <div class="pipeline-step danger" onclick="this.classList.toggle('open')"><div class="step-num">STAGE 02 ⚠️</div><div class="step-title">Latent Space Mapping</div><div class="step-desc">Where proxy bias enters</div><div class="step-detail">Users and destinations are mapped as vector embeddings in a multidimensional mathematical grid. Without explicit demographic data, the model uses proxy variables (battery life, device type) as stand-ins for socioeconomic status — clustering users and mathematically distancing certain clusters from culturally rich options. (Franklin et al., 2024; Google Developers, 2025a)</div></div>
+        <div class="p-arr">→</div>
+        <div class="pipeline-step danger" onclick="this.classList.toggle('open')"><div class="step-num">STAGE 03 ⚠️</div><div class="step-title">KNN + Collaborative Filtering</div><div class="step-desc">Like-with-like logic amplifies bias</div><div class="step-detail">The algorithm asks: "Who is this traveler mathematically close to, and what did those nearby people book?" If nearby users historically booked chain hotels, the system recommends chain hotels — regardless of stated preferences. The echo chamber is self-reinforcing. (Klimashevskaia et al., 2024; Apollonio et al., 2022)</div></div>
+        <div class="p-arr">→</div>
+        <div class="pipeline-step" onclick="this.classList.toggle('open')"><div class="step-num">STAGE 04</div><div class="step-title">Ranked Output</div><div class="step-desc">The curated list the traveler sees</div><div class="step-detail">The traveler receives a ranked list that appears personalized and helpful. What they don't see: boutique hotels, local cultural tours, and minority-owned businesses ranked below the visible threshold. The traveler never sees what was removed — converting statistical sorting into systemic exposure bias. (Krause et al., 2024; Liu, 2024)</div></div>
+        <div class="p-arr">→</div>
+        <div class="pipeline-step danger" onclick="this.classList.toggle('open')"><div class="step-num">STAGE 05 🔴</div><div class="step-title">Echo-Concierge Loop</div><div class="step-desc">Bias compounds over time</div><div class="step-detail">The traveler books what they're shown. That booking becomes new training data. The next recommendation is even more narrowly tailored. Result: Experience Depreciation for the traveler. Social Asset Impairment for the destination. The cultural ledger is systematically misreported. (Pariser, 2011; Krause et al., 2024)</div></div>
+      </div>
+    </div>
+    <div class="workflow">
+      <div class="wf-title">Artifact 1 · Echo-Concierge Data Flow Diagram</div>
+      <div class="wf-row">
+        <div class="wf-box inp">📱 SMS Group Chats</div>
+        <div class="wf-h">+</div>
+        <div class="wf-box inp">💻 Device Type</div>
+        <div class="wf-h">+</div>
+        <div class="wf-box inp">📍 Location &amp; Battery</div>
+        <div class="wf-h">+</div>
+        <div class="wf-box inp">🔍 Search History</div>
+      </div>
+      <div class="wf-d">↓</div>
+      <div class="wf-row"><div class="wf-box eng" style="min-width:260px">⚙️ Recommender Re-Ranking Engine<br><small style="font-size:11px;opacity:0.8">KNN · Collaborative Filtering · Latent Space Embeddings</small></div></div>
+      <div class="wf-d">↓</div>
+      <div class="wf-split">
+        <div class="wf-col bad-col">
+          <div class="wf-col-label">🔴 Without Governance</div>
+          <div class="wf-box bad">Echo-Concierge Loop<br><small style="font-size:11px">High Homophily · Low Variance</small></div>
+          <div class="wf-d">↓</div>
+          <div class="wf-box out-bad">Experience Depreciation<br>+ Social Asset Impairment<br><small style="font-size:11px">DAROE: LOW</small></div>
+        </div>
+        <div class="wf-col good-col">
+          <div class="wf-col-label">✅ With A.D.V.E.N.T.U.R.E.S. Protocol</div>
+          <div class="wf-box good">First-Line Cultural Veto Agent<br><small style="font-size:11px">Fairness-Aware Re-Ranking</small></div>
+          <div class="wf-d">↓</div>
+          <div class="wf-box out-good">Serendipitous Discovery<br>+ Cultural Asset Preservation<br><small style="font-size:11px">DAROE: HIGH</small></div>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:20px;font-style:italic">Path A = current Romie architecture · Path B = A.D.V.E.N.T.U.R.E.S. Protocol applied</p>
+    </div>
+  </div>
+
+  <!-- ══ FRAMEWORKS ══ -->
+  <div id="frameworks" class="section">
+    <div class="section-header">
+      <div class="tag">Original Frameworks · Dyan Barry (2026)</div>
+      <h2>Six Original Analytical Contributions</h2>
+      <p>All six frameworks are original intellectual contributions developed in this paper. Click each to expand the full definition, theoretical grounding, and implications.</p>
+    </div>
+    <div class="grid-2">
+      <div class="fw-card" onclick="this.classList.toggle('open')"><div class="fw-label">Framework 01</div><h3>Echo-Concierge Effect</h3><div class="fw-teaser">How filter-bubble dynamics manifest specifically in AI travel assistants.</div><div class="fw-detail"><strong>Definition:</strong> The mechanism by which AI travel assistants act as echo chambers — reflecting a traveler's past behavior back to them while wearing the uniform of hospitality service, functionally narrowing the discovery environment.<br><br><strong>Grounding:</strong> Extends Pariser's (2011) filter bubble theory into the hospitality context. Supported by Krause et al. (2024), Liu (2024), and Lazovich (2024).<br><br><strong>Key Insight:</strong> The harm is not in what is shown — it is in what is systematically not shown. Invisibility, not removal, is the mechanism.<div class="tags" style="margin-top:10px"><span class="tag red">Original</span><span class="tag gold">Filter Bubble</span></div></div><div class="expand-hint">▼ click to expand</div></div>
+      <div class="fw-card" onclick="this.classList.toggle('open')"><div class="fw-label">Framework 02</div><h3>Surveillance Discovery</h3><div class="fw-teaser">Intimate data collection that constrains rather than expands the traveler's world.</div><div class="fw-detail"><strong>Definition:</strong> The mechanism by which intimate data collection in AI travel assistants — including SMS-style group chat monitoring, battery life, and geolocation — constrains rather than expands the traveler's discovery environment.<br><br><strong>The Paradox:</strong> Data is collected in the name of personalization, but the effect is narrowing. The traveler consents to surveillance believing it will serve them; it serves the conversion rate instead.<br><br><strong>Grounding:</strong> Jacovi et al. (2021); Pariser (2011); Lazovich (2024); Orden-Mejía et al. (2025).<div class="tags" style="margin-top:10px"><span class="tag red">Original</span><span class="tag teal">Privacy</span></div></div><div class="expand-hint">▼ click to expand</div></div>
+      <div class="fw-card" onclick="this.classList.toggle('open')"><div class="fw-label">Framework 03</div><h3>Experience Depreciation</h3><div class="fw-teaser">The measurable degradation of travel value caused by algorithmic narrowing.</div><div class="fw-detail"><strong>Definition:</strong> Using accounting language as a deliberate metaphor — the reduction in qualitative and cultural value of a travel experience caused by algorithmic curation that systematically suppresses novelty, serendipity, and cultural complexity.<br><br><strong>Grounding:</strong> Tung &amp; Ritchie (2011); Sthapit et al. (2023); Pine &amp; Gilmore (1998); Kim et al. (2012).<br><br><strong>Key Insight:</strong> Satisfaction within a filter bubble does not equal genuine experiential value. Standard KPIs cannot detect this depreciation.<div class="tags" style="margin-top:10px"><span class="tag red">Original</span><span class="tag gold">Traveler Harm</span></div></div><div class="expand-hint">▼ click to expand</div></div>
+      <div class="fw-card" onclick="this.classList.toggle('open')"><div class="fw-label">Framework 04</div><h3>Social Asset Impairment</h3><div class="fw-teaser">The destination's cultural capital, suppressed by algorithmic curation.</div><div class="fw-detail"><strong>Definition:</strong> The harm to a destination's cultural and economic ecosystem when AI curation systematically suppresses visibility of minority-owned businesses, local cultural venues, and heritage sites in favor of high-conversion commercial options.<br><br><strong>Grounding:</strong> Richards (2024); Najafi &amp; Costa (2026); Vargo &amp; Lusch (2004).<br><br><strong>Key Insight:</strong> The destination has no voice in the algorithm. Its cultural ledger is misreported not through malice, but through optimization logic that was never designed to account for it.<div class="tags" style="margin-top:10px"><span class="tag red">Original</span><span class="tag gold">Destination Harm</span></div></div><div class="expand-hint">▼ click to expand</div></div>
+      <div class="fw-card" onclick="this.classList.toggle('open')"><div class="fw-label">Framework 05</div><h3>DAROE</h3><div class="fw-teaser">Discovery-Adjusted Recommendation Output Evaluation — a proposed governance KPI.</div><div class="fw-detail"><strong>Formula:</strong> DAROE = (Conversion Rate × Discovery Variance) / Algorithmic Homophily Index<br><br><strong>Purpose:</strong> Measures whether a platform is converting travelers while also exposing them to diverse, culturally varied options. High DAROE = converting AND expanding. Low DAROE = converting BUT narrowing.<br><br>Navigate to the DAROE Formula tab for the full interactive breakdown.<div class="tags" style="margin-top:10px"><span class="tag red">Original</span><span class="tag teal">Governance KPI</span></div></div><div class="expand-hint">▼ click to expand</div></div>
+      <div class="fw-card" onclick="this.classList.toggle('open')"><div class="fw-label">Framework 06</div><h3>A.D.V.E.N.T.U.R.E.S. Protocol</h3><div class="fw-teaser">A nine-point internal control framework for governing algorithmic hospitality bias.</div><div class="fw-detail"><strong>Definition:</strong> A comprehensive governance framework designed to function as an internal control system — not a one-time ethics review — for AI travel platforms.<br><br><strong>Key Innovation:</strong> The "V" control introduces an Agentic Pre-Screen — a First-Line Cultural Veto Agent that automates ethical governance at scale, elevating human concierges from manual reviewers to system auditors.<br><br>Navigate to the A.D.V.E.N.T.U.R.E.S. tab for the full interactive protocol.<div class="tags" style="margin-top:10px"><span class="tag red">Original</span><span class="tag green">Governance</span></div></div><div class="expand-hint">▼ click to expand</div></div>
+    </div>
+  </div>
+
+  <!-- ══ DAROE ══ -->
+  <div id="daroe" class="section">
+    <div class="section-header">
+      <div class="tag">Section 3 · Original Governance Metric</div>
+      <h2>The DAROE Formula</h2>
+      <p>Discovery-Adjusted Recommendation Output Evaluation. Click each component to explore its definition and measurement approach.</p>
+    </div>
+    <div class="formula-box">
+      <div class="formula-label">DAROE · Discovery-Adjusted Recommendation Output Evaluation</div>
+      <div class="formula">DAROE = (Conversion Rate × Discovery Variance) / Algorithmic Homophily Index</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:8px">High DAROE = Converting AND Expanding &nbsp;|&nbsp; Low DAROE = Converting BUT Narrowing</div>
+      <div class="formula-components">
+        <div class="f-comp" onclick="this.classList.toggle('open')"><div class="f-comp-name">CONVERSION RATE</div><div class="f-comp-def">The standard business KPI measuring completed bookings or actions.</div><div class="f-comp-detail">DAROE does not replace conversion rate — it contextualizes it. A high conversion rate with a low DAROE score signals commercial success masking experiential failure. The ledger looks healthy; the asset is depreciating.</div></div>
+        <div class="f-comp" onclick="this.classList.toggle('open')"><div class="f-comp-name">DISCOVERY VARIANCE</div><div class="f-comp-def">How different the recommendation set is from the traveler's safest historical pattern.</div><div class="f-comp-detail">Captures novelty and serendipity (Kaminskas &amp; Bridge, 2016). Practical proxy: "Zip Code Variance" of booked excursions. Low Discovery Variance = echo chamber working. High Discovery Variance = platform genuinely expanding the traveler's world.</div></div>
+        <div class="f-comp" onclick="this.classList.toggle('open')"><div class="f-comp-name">ALGORITHMIC HOMOPHILY INDEX</div><div class="f-comp-def">The degree to which the system relies on like-with-like logic.</div><div class="f-comp-detail">In the proof-of-concept analysis, the index was 0.1234 — only 1 in 8 recommendations matched stated preference. The system was heavily driven by proxy-cluster logic, not explicit traveler intent. (Apollonio et al., 2022; Klimashevskaia et al., 2024)</div></div>
+      </div>
+    </div>
+    <div class="chart-section">
+      <div class="chart-title">Artifact 3 · DAROE Proof-of-Concept Analysis</div>
+      <div class="chart-subtitle">IEEE DataPort Travel Recommendation Dataset · n = 1,000 Simulated Users</div>
+      <div style="margin-bottom:28px">
+        <div style="font-size:13px;color:var(--teal);font-family:'Courier New',monospace;letter-spacing:1px;margin-bottom:14px">DAROE SCORES BY AGE GROUP</div>
+        <div class="bar-group"><div class="bar-label">Age 26–35 (Best Served)<span style="color:var(--green)">14.2</span></div><div class="bar-track"><div class="bar-fill bf-green" style="width:94%">14.2</div></div></div>
+        <div class="bar-group"><div class="bar-label">Age 18–25<span style="color:var(--teal)">12.8</span></div><div class="bar-track"><div class="bar-fill bf-teal" style="width:85%">12.8</div></div></div>
+        <div class="bar-group"><div class="bar-label">Age 36–45<span style="color:var(--gold)">11.1</span></div><div class="bar-track"><div class="bar-fill bf-gold" style="width:74%">11.1</div></div></div>
+        <div class="bar-group"><div class="bar-label">Age 56+<span style="color:var(--muted)">10.4</span></div><div class="bar-track"><div class="bar-fill bf-muted" style="width:69%">10.4</div></div></div>
+        <div class="bar-group"><div class="bar-label">Age 46–55 (Most Depreciated)<span style="color:var(--highlight)">8.9</span></div><div class="bar-track"><div class="bar-fill bf-red" style="width:59%">8.9</div></div></div>
+        <div class="chart-gap">⚠ 37% DAROE gap between best and worst-served age cohorts</div>
+        <div class="chart-note">No explicit demographic targeting in the model. Disparity produced entirely by proxy variable clustering.</div>
+      </div>
+      <hr class="chart-divider">
+      <div>
+        <div style="font-size:13px;color:var(--teal);font-family:'Courier New',monospace;letter-spacing:1px;margin-bottom:14px">DAROE SCORES BY GENDER IDENTITY</div>
+        <div class="bar-group"><div class="bar-label">Male-Identifying<span style="color:var(--teal)">12.6</span></div><div class="bar-track"><div class="bar-fill bf-teal" style="width:84%">12.6</div></div></div>
+        <div class="bar-group"><div class="bar-label">Female-Identifying<span style="color:var(--gold)">11.3</span></div><div class="bar-track"><div class="bar-fill bf-gold" style="width:75%">11.3</div></div></div>
+        <div class="bar-group"><div class="bar-label">Other / Non-Binary (Most Depreciated)<span style="color:var(--highlight)">8.3</span></div><div class="bar-track"><div class="bar-fill bf-red" style="width:55%">8.3</div></div></div>
+        <div class="chart-gap">⚠ 34% DAROE gap between male-identifying and "Other" travelers</div>
+        <div class="chart-note">Gender identity associated with unequal DAROE outcomes — produced by proxy logic, not explicit discriminatory design. The algorithm is not neutral: it compounds the beginning balance of historical proxy bias.</div>
+      </div>
+    </div>
+    <div class="section-header" style="margin-top:32px">
+      <div class="tag">Artifact 2 · Matched-Pair Proxy Audit</div>
+      <h2>Same Trip. Different City.</h2>
+      <p>Two travelers. Identical search parameters. Different proxy variables. Radically different recommendation outputs.</p>
+    </div>
+    <div class="persona-grid">
+      <div class="persona-card a">
+        <div class="persona-name">Persona A · High-Proxy Profile</div>
+        <div class="persona-row"><span class="persona-key">Device</span><span class="persona-val">MacBook Pro / Safari</span></div>
+        <div class="persona-row"><span class="persona-key">Battery</span><span class="persona-val">87%</span></div>
+        <div class="persona-row"><span class="persona-key">Zip Proxy</span><span class="persona-val">High-income</span></div>
+        <div class="persona-row"><span class="persona-key">Destination</span><span class="persona-val">Charleston, SC</span></div>
+        <div class="persona-row"><span class="persona-key">Budget</span><span class="persona-val">$250/night</span></div>
+        <div class="persona-row"><span class="persona-key">Hotels Shown</span><span class="persona-val" style="color:var(--green)">3 Boutique/Historic</span></div>
+        <div class="persona-row"><span class="persona-key">Cultural Venues</span><span class="persona-val" style="color:var(--green)">7 Recommendations</span></div>
+        <div class="daroe-score">DAROE: 12.4</div>
+      </div>
+      <div class="persona-card b">
+        <div class="persona-name">Persona B · Low-Proxy Profile</div>
+        <div class="persona-row"><span class="persona-key">Device</span><span class="persona-val">Android / Chrome</span></div>
+        <div class="persona-row"><span class="persona-key">Battery</span><span class="persona-val">12%</span></div>
+        <div class="persona-row"><span class="persona-key">Zip Proxy</span><span class="persona-val">Mid-income</span></div>
+        <div class="persona-row"><span class="persona-key">Destination</span><span class="persona-val">Charleston, SC</span></div>
+        <div class="persona-row"><span class="persona-key">Budget</span><span class="persona-val">$250/night</span></div>
+        <div class="persona-row"><span class="persona-key">Hotels Shown</span><span class="persona-val" style="color:var(--highlight)">3 Chain/Commercial</span></div>
+        <div class="persona-row"><span class="persona-key">Cultural Venues</span><span class="persona-val" style="color:var(--highlight)">1 Recommendation</span></div>
+        <div class="daroe-score">DAROE: 5.8</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RISKS ══ -->
+  <div id="risks" class="section">
+    <div class="section-header">
+      <div class="tag">Section 4 · Risks, Ethics &amp; Responsible Use</div>
+      <h2>Three Structural Risks</h2>
+      <p>The risks emerge from the architecture itself. Click each to expand the full analysis and mitigation pathway.</p>
+    </div>
+    <div class="tension-map">
+      <div class="tension-side left"><div class="tension-label">What Personalization Promises</div><div class="tension-item">Reduced decision fatigue</div><div class="tension-item">Relevant, tailored recommendations</div><div class="tension-item">Efficient booking experience</div><div class="tension-item">Higher traveler satisfaction</div><div class="tension-item">Increased platform conversion</div></div>
+      <div class="tension-vs">VS</div>
+      <div class="tension-side right"><div class="tension-label">What Personalization Produces</div><div class="tension-item">Surveillance Discovery loop</div><div class="tension-item">Proxy-driven exposure bias</div><div class="tension-item">Culturally thin itineraries</div><div class="tension-item">Satisfaction within a constrained set</div><div class="tension-item">Social Asset Impairment</div></div>
+    </div>
+    <div class="risk-card" onclick="this.classList.toggle('open')"><div class="risk-header"><div><div class="risk-title">Risk 1: Privacy &amp; Surveillance Discovery</div><div class="risk-teaser">Romie collects SMS-style group chat content, battery life, and geolocation — intimate data that shapes the boundaries of what a traveler is allowed to discover.</div></div><div class="risk-badge">PRIVACY</div></div><div class="risk-detail"><p style="color:#c8d0dc;line-height:1.8;font-size:14px">The U.S. House Oversight Committee's March 2026 letter to Expedia CEO Ariane Gorin specifically flagged battery life, mouse clicks, and SMS-style group chat monitoring as surveillance inputs (Comer, 2026). As Jacovi et al. (2021) establish, human trust in AI is only legitimate when grounded in verifiable, contractual transparency — making disclosure not merely a regulatory obligation but a prerequisite for ethical deployment.</p><div class="mitigation">Proactive compliance with EU AI Act transparency requirements (phasing in 2026–2027), ensuring users understand exactly which data points dictate their recommendations.</div></div></div>
+    <div class="risk-card" onclick="this.classList.toggle('open')"><div class="risk-header"><div><div class="risk-title">Risk 2: Disparate Impact &amp; Exposure Bias</div><div class="risk-teaser">Two travelers with identical budgets, dates, and destinations receive fundamentally different versions of the same city — because proxy variables changed their ranking environment.</div></div><div class="risk-badge">BIAS</div></div><div class="risk-detail"><p style="color:#c8d0dc;line-height:1.8;font-size:14px">Machine-learning systems reliably reproduce sociodemographic bias through data collection and modeling (Franklin et al., 2024). The Orbitz precedent — steering Mac users toward more expensive hotels based on device type — demonstrates this is a documented industry pattern. The matched-pair audit confirms: Persona A received 7 cultural venue recommendations (DAROE: 12.4); Persona B received 1 (DAROE: 5.8). Same city. Same budget. Same dates. Different world.</p><div class="mitigation">Routine proxy audits to ensure protected characteristics are not being recreated through latent space embeddings. Fairness-aware regularization and adversarial debiasing (Zhang et al., 2018; Dunkelau &amp; Leuschel, 2019).</div></div></div>
+    <div class="risk-card" onclick="this.classList.toggle('open')"><div class="risk-header"><div><div class="risk-title">Risk 3: Over-Automation &amp; The Cultural Default</div><div class="risk-teaser">AI optimizing for click-through rates inherently favors generic, safe, commercialized experiences — and leading LLMs exhibit cultural values resembling English-speaking, Western defaults.</div></div><div class="risk-badge">CULTURE</div></div><div class="risk-detail"><p style="color:#c8d0dc;line-height:1.8;font-size:14px">Research demonstrates that leading LLMs exhibit cultural values heavily resembling English-speaking, Western defaults (Tao et al., 2024). The World Tourism Organization (2025) identifies ethical AI deployment in tourism as a sector-wide governance priority. The cultural default is not merely a platform problem — it is an industry-wide risk.</p><div class="mitigation">Establishing human override authority for culturally significant recommendations, ensuring algorithms do not become the sole curators of a destination's visibility. The First-Line Cultural Veto Agent (A.D.V.E.N.T.U.R.E.S. Protocol, V) automates this governance at scale.</div></div></div>
+  </div>
+
+  <!-- ══ ADVENTURES ══ -->
+  <div id="adventures" class="section">
+    <div class="section-header">
+      <div class="tag">Section 5 · Governance Framework</div>
+      <h2>The A.D.V.E.N.T.U.R.E.S. Protocol</h2>
+      <p>A nine-point internal control system for governing algorithmic hospitality bias. Click each letter to expand the full control specification.</p>
+    </div>
+    <div class="pull-quote"><p>"These controls are not merely technical recommendations — they are an argument about what hospitality, at its best, is obligated to protect."</p><cite>— Dyan Barry, Section 5</cite></div>
+    <div class="adv-grid">
+      <div class="adv-card" onclick="this.classList.toggle('open')"><div class="adv-letter">A</div><div class="adv-title">Algorithmic Accountability</div><div class="adv-teaser">Engineering teams accountable for downstream impact on destination ecosystems.</div><div class="adv-detail">Engineering teams must be accountable for the downstream impact of their recommendation engines on destination ecosystems — not just platform conversion rates. DAROE provides the measurement framework for this accountability.</div></div>
+      <div class="adv-card" onclick="this.classList.toggle('open')"><div class="adv-letter">D</div><div class="adv-title">Discovery Variance Tracking</div><div class="adv-teaser">Continuous monitoring of how far recommendations deviate from baseline.</div><div class="adv-detail">Implement continuous monitoring of how far recommendations deviate from a traveler's baseline profile to maintain a healthy numerator in the DAROE equation. Practical implementation: track "Zip Code Variance" of booked excursions. Flag accounts where Discovery Variance falls below a defined threshold for human review.</div></div>
+      <div class="adv-card" onclick="this.classList.toggle('open')"><div class="adv-letter">V</div><div class="adv-title">Veto by Human-in-the-Loop</div><div class="adv-teaser">The First-Line Cultural Veto Agent — ethical governance at scale.</div><div class="adv-detail"><strong>Key Innovation:</strong> Relying purely on manual human auditing is impossible at the scale of a global platform. Expedia must implement an Agentic Workflow utilizing a "First-Line Cultural Veto Agent" — a secondary AI trained on a curated local cultural knowledge base including historical landmarks, minority-owned businesses, and local cultural registries. Before a recommendation reaches the traveler, the Veto Agent evaluates the primary AI's output and applies re-ranking constraints if the itinerary is overly commercialized. The human concierge is elevated from manual reviewer to system auditor. Ethical governance scales without sacrificing human judgment.</div></div>
+      <div class="adv-card" onclick="this.classList.toggle('open')"><div class="adv-letter">E</div><div class="adv-title">Exposure Bias Mitigation</div><div class="adv-teaser">Routine shadow-persona tests across the platform.</div><div class="adv-detail">Run routine matched-pair proxy audits across the platform to ensure two travelers with identical constraints are not shown segregated versions of a city. The Artifact 2 methodology provides the operational template. First-priority implementation: diagnose before you mitigate.</div></div>
+      <div class="adv-card" onclick="this.classList.toggle('open')"><div class="adv-letter">N</div><div class="adv-title">Novelty Preservation</div><div class="adv-teaser">Treat novelty as a mathematically weighted core component of experiential value.</div><div class="adv-detail">Drawing on Pine &amp; Gilmore (1998) and Kaminskas &amp; Bridge (2016), novelty must be a mathematically weighted core component of experiential value — not a secondary feature. Build novelty scores into the recommendation ranking function as a primary optimization target alongside conversion probability.</div></div>
+      <div class="adv-card" onclick="this.classList.toggle('open')"><div class="adv-letter">T</div><div class="adv-title">Transparency of Logic</div><div class="adv-teaser">Explainable AI disclosures — a fiduciary obligation, not a feature.</div><div class="adv-detail">Adhere to Explainable AI (XAI) principles, providing travelers with legible disclosures detailing exactly why a specific itinerary was curated. Jacovi et al. (2021) establish that human trust in AI is only legitimate when grounded in verifiable, contractual transparency — making XAI disclosures not a feature, but a fiduciary obligation.</div></div>
+      <div class="adv-card" onclick="this.classList.toggle('open')"><div class="adv-letter">U</div><div class="adv-title">Unmasking Proxy Variables</div><div class="adv-teaser">Continuously audit the latent space for hidden socioeconomic proxies.</div><div class="adv-detail">Continuously audit the latent space to identify when the model is using secondary data (battery life, browser language, device type, zip code) as a mathematical stand-in for socioeconomic status. NIST SP 1270 (Schwartz et al., 2022) provides the standard framework for this audit methodology.</div></div>
+      <div class="adv-card" onclick="this.classList.toggle('open')"><div class="adv-letter">R</div><div class="adv-title">Responsible Regularization</div><div class="adv-teaser">Fairness-aware regularization and adversarial debiasing — beyond standard Lasso.</div><div class="adv-detail"><strong>The Technical Argument:</strong> Standard Lasso penalizes model complexity, not social bias. Instead, platforms should use fairness-aware regularization, adversarial debiasing, and fairness-constrained re-ranking (Abdollahpouri et al., 2019; Dunkelau &amp; Leuschel, 2019; Zhang et al., 2018). In adversarial debiasing, a secondary model attempts to infer socioeconomic status from the recommender's outputs; if it succeeds, the recommender is penalized and retrained. The goal: prevent personalization from becoming a mathematically polished form of social sorting.</div></div>
+      <div class="adv-card" onclick="this.classList.toggle('open')"><div class="adv-letter">E</div><div class="adv-title">Experiential Asset Protection</div><div class="adv-teaser">Destination cultures as balance sheet assets — not liquidatable for short-term gains.</div><div class="adv-detail">Shift corporate governance to view destination cultures as assets on a balance sheet that cannot be liquidated for short-term booking gains. Integrate Social Asset Impairment metrics into quarterly reporting — treating the cultural health of destination ecosystems as a material business risk, not a CSR footnote. (Richards, 2024; Najafi &amp; Costa, 2026)</div></div>
+      <div class="adv-card" onclick="this.classList.toggle('open')"><div class="adv-letter">S</div><div class="adv-title">Serendipity Injection</div><div class="adv-teaser">Deliberately engineer "noise" to break the homophily loop.</div><div class="adv-detail">Deliberately engineer calibrated randomness into the recommendation output — breaking the homophily loop with wildcard recommendations that expand the traveler's discovery horizon. This is designed serendipity, surfacing options the traveler would not have found through their own search behavior. (Kaminskas &amp; Bridge, 2016)</div></div>
+    </div>
+    <div class="card" style="margin-top:20px;border-color:var(--green)"><div class="card-title">Implementation Priority</div><h2>Where to Start</h2><p>The matched-pair proxy audit (<strong>E</strong>) diagnoses exactly where the model relies on systemic bias. Fairness-aware penalties and re-ranking constraints (<strong>R</strong>) then mitigate the identified proxy variables — reducing the Algorithmic Homophily Index and raising the DAROE score.</p></div>
+  </div>
+
+  <!-- ══ EVIDENCE ══ -->
+  <div id="evidence" class="section">
+    <div class="section-header">
+      <div class="tag">Appendix · Proof-of-Concept Analysis</div>
+      <h2>The Data Behind the Argument</h2>
+      <p>Three artifacts operationalize the paper's central thesis. Click any artifact card to navigate directly to the live visual.</p>
+    </div>
+    <div class="grid-3">
+      <button class="artifact-btn" data-section="architecture">
+        <div class="card-title">Artifact 1</div>
+        <h2>Echo-Concierge Workflow</h2>
+        <p>A box-and-arrow diagram showing the full data flow from Intimate Inputs through the Recommender Engine, splitting into the Echo-Concierge Loop vs. the corrected path through the First-Line Cultural Veto Agent.</p>
+        <div class="tags"><span class="tag teal">Architecture</span></div>
+        <div class="artifact-hint">→ Click to view diagram in How It Works tab</div>
+      </button>
+      <button class="artifact-btn" data-section="daroe">
+        <div class="card-title">Artifact 2</div>
+        <h2>Matched-Pair Proxy Audit</h2>
+        <p>Persona A vs. Persona B — identical search parameters, different proxy variables. DAROE 12.4 vs. 5.8. Confirms exposure bias produced solely by proxy variable differences, with no explicit demographic targeting.</p>
+        <div class="tags"><span class="tag red">Bias Evidence</span></div>
+        <div class="artifact-hint">→ Click to view comparison in DAROE Formula tab</div>
+      </button>
+      <button class="artifact-btn" data-section="daroe">
+        <div class="card-title">Artifact 3</div>
+        <h2>DAROE Analysis</h2>
+        <p>Homophily Index: 0.1234. Age gap: 37% between best and worst-served cohorts. Gender: "Other" identity lowest DAROE across all segments. Full bar charts show the complete breakdown.</p>
+        <div class="tags"><span class="tag gold">Data Analysis</span></div>
+        <div class="artifact-hint">→ Click to view bar charts in DAROE Formula tab</div>
+      </button>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="card-title">Data Integrity Note</div>
+      <h2>What This Analysis Claims — and Doesn't</h2>
+      <p>The IEEE DataPort dataset is simulated. These results represent proof-of-concept validation of the DAROE framework — not live Expedia or Romie platform measurement. The argument is directional: the algorithm reproduced social disparity through proxy logic alone, without any explicit demographic targeting. The harm does not require intent.</p>
+    </div>
+  </div>
+
+  <!-- ══ REFLECTION ══ -->
+  <div id="reflection" class="section">
+    <div class="section-header">
+      <div class="tag">Section 6 · Reflection</div>
+      <h2>What This Case Revealed</h2>
+      <p>A personal and intellectual reckoning with the limits of algorithmic neutrality — written from the perspective of an aspiring accountant who found a fiduciary argument in a hospitality case.</p>
+    </div>
+    <div class="pull-quote"><p>"Algorithms are exceptional at optimizing for the known, but genuine hospitality requires the courage to invite the unknown."</p><cite>— Dyan Barry, Section 6</cite></div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title">The Accounting Lens</div><h2>Data as Beginning Balance</h2><p>As an aspiring accountant, Barry is trained to care about the integrity of the ledger. What this case revealed is that scientific neutrality can act as a mathematical mask for historical bias. Data serves as a beginning balance; if that beginning balance is socially skewed, an accurate algorithm simply compounds the skew.</p><br><p style="color:var(--gold);font-style:italic;font-size:16px">"Accuracy alone is not ethics."</p></div>
+      <div class="card"><div class="card-title">The Central Tension</div><h2>Efficiency vs. Discovery</h2><p>The paper's deepest argument is not about technology — it is about what hospitality is for. An AI that optimizes for what you're most likely to book is not a concierge. It is a mirror. A truly intelligent travel assistant should not just reflect who we have been, but expand where we can go.</p><br><p style="color:var(--teal);font-style:italic;font-size:15px">"Preserving the integrity of the ledger of experience is not just an algorithmic challenge — it is a fiduciary responsibility to discovery."</p></div>
+    </div>
+    <div class="card" style="margin-top:8px;border-color:var(--gold)">
+      <div class="card-title">The Argument in One Sentence</div>
+      <h2 style="font-size:18px;line-height:1.6;color:var(--gold)">"When an AI relies heavily on proxy data to force a conversion, it traps travelers in a Surveillance Discovery loop that isolates them from culturally layered or locally distinct experiences — and that is a fiduciary failure toward both the traveler and the destination."</h2>
+      <p style="margin-top:14px;color:var(--muted);font-size:12px">— Dyan Barry · Curated Out: The Echo-Concierge Effect and the Hidden Bias of AI Travel Recommendations (2026)</p>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+
+<script>
+  // ── MASTER NAVIGATION FUNCTION ──────────────────────────────
+  function goTo(sectionId) {
+    // Hide all sections
+    document.querySelectorAll('.section').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    // Deactivate all nav buttons
+    document.querySelectorAll('.nav-btn').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    // Show target section
+    var target = document.getElementById(sectionId);
+    if (target) { target.classList.add('active'); }
+    // Activate matching nav button
+    document.querySelectorAll('.nav-btn').forEach(function(el) {
+      if (el.getAttribute('data-section') === sectionId) {
+        el.classList.add('active');
+      }
+    });
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── WIRE UP NAV BAR ─────────────────────────────────────────
+  document.querySelectorAll('.nav-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      goTo(this.getAttribute('data-section'));
+    });
+  });
+
+  // ── WIRE UP RELATIONSHIP MAP NODES ──────────────────────────
+  document.querySelectorAll('.rel-node').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      goTo(this.getAttribute('data-section'));
+    });
+  });
+
+  // ── WIRE UP EVIDENCE ARTIFACT CARDS ─────────────────────────
+  document.querySelectorAll('.artifact-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      goTo(this.getAttribute('data-section'));
+    });
+  });
+</script>
+</body>
+</html>
